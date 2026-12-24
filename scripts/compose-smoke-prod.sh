@@ -63,6 +63,10 @@ step() { printf '\n==> %s\n' "$*"; }
 fail() {
   printf '\nPROD SMOKE FAILED: %s\n' "$*" >&2
   "${COMPOSE[@]}" ps -a >&2 || true
+  # A failed bind ("address already in use") does not name the holder of the port.
+  printf '\nSockets on the edge ports (%s, %s) and every published container port:\n' "$HTTP_PORT" "$HTTPS_PORT" >&2
+  sudo -n ss -Htuanp "( sport = :$HTTP_PORT or sport = :$HTTPS_PORT )" >&2 || true
+  docker ps -a --format '{{.Names}} {{.Status}} {{.Ports}}' >&2 || true
   "${COMPOSE[@]}" logs --no-color --tail=80 migrate api web edge backup-agent dukaanai-ext-mysql >&2 || true
   exit 1
 }
