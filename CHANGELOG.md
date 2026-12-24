@@ -42,6 +42,9 @@ release notes of the tag.
 
 ### Security
 
+- The advisories published since the last audit are cleared (`npm audit --omit=dev` had 1 critical and 4 high): axios
+  1.23.0, cross-spawn 7.1.2, engine.io 6.6.13, socket.io-adapter 2.5.9 and the `ws` 8.23.4 both of them load. Four
+  moderate advisories and one low remain, below the gate; two of them wait for the bullmq 6 major version.
 - The Prisma CLI's `effect` dependency is moved from 3.21.0 to 3.22.4 (high-severity ReDoS, GHSA-7589-6fvf-x4pw;
   Prisma 6.19.3 pins the vulnerable version). The production dependency audit is clean again.
 - The db-ops image (backups, off-site copy) builds rclone v1.76.0 from source on Go 1.27.4 instead of installing
