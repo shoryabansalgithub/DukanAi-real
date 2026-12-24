@@ -21,17 +21,24 @@ FROM mysql:${MYSQL_VERSION} AS mysql-key
 # rclone (the encrypted off-site copy, roadmap 9.4) is built from source on a
 # patched Go: its release binaries lag Go's security releases (v1.76.0 ships
 # go1.27.3, and the release Trivy gate fails on its fixable stdlib CVEs), and
-# Oracle Linux's repositories do not carry it. `go install module@version`
-# verifies the module against the Go checksum database (sum.golang.org), so
-# the source is pinned as firmly as a release checksum; GOTOOLCHAIN=local
-# keeps the build on this image's Go. The ldflags are rclone's own release
-# flags. Bump RCLONE_RELEASE with rclone's releases, the Go image with Go's
-# security releases (tag and digest together).
-FROM golang:1.27.4-trixie@sha256:f18c3d73a184fb0582828510722e723b63a93f7188d11dd223d9be6f6880e65d AS rclone
+# Oracle Linux's repositories do not carry it. It is built as a dependency of
+# an empty module, not with `go install module@version`, because only that can
+# raise a library above rclone's own pin: X_NET_RELEASE, whose fix no rclone
+# release has (v1.76.1 still pins v0.62.0). Go verifies every module against
+# its checksum database (sum.golang.org), so the source is pinned as firmly
+# as a release checksum; GOTOOLCHAIN=local keeps the build on this image's
+# Go. The ldflags are rclone's own release flags. Bump RCLONE_RELEASE with
+# rclone's releases, the Go image with Go's security releases (tag and digest
+# together), and drop X_NET_RELEASE once rclone pins that version or newer.
+FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS rclone
 ARG RCLONE_RELEASE=v1.76.0
-RUN CGO_ENABLED=0 GOTOOLCHAIN=local GOBIN=/out \
-      go install -trimpath -ldflags "-s -w -X github.com/rclone/rclone/fs.Version=${RCLONE_RELEASE}" \
-      "github.com/rclone/rclone@${RCLONE_RELEASE}" \
+ARG X_NET_RELEASE=v0.64.0
+WORKDIR /build
+RUN export CGO_ENABLED=0 GOTOOLCHAIN=local \
+  && go mod init rclone-build \
+  && go get "github.com/rclone/rclone@${RCLONE_RELEASE}" "golang.org/x/net@${X_NET_RELEASE}" \
+  && go build -trimpath -ldflags "-s -w -X github.com/rclone/rclone/fs.Version=${RCLONE_RELEASE}" \
+      -o /out/rclone github.com/rclone/rclone \
   && /out/rclone version | head -n 1
 
 FROM oraclelinux:9-slim@sha256:2feab5eb9e442ab342de183d12aa72a619e8080bee27ba1957a2005cf6a3879b

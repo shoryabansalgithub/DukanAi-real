@@ -47,9 +47,9 @@ release notes of the tag.
   moderate advisories and one low remain, below the gate; two of them wait for the bullmq 6 major version.
 - The Prisma CLI's `effect` dependency is moved from 3.21.0 to 3.22.4 (high-severity ReDoS, GHSA-7589-6fvf-x4pw;
   Prisma 6.19.3 pins the vulnerable version). The production dependency audit is clean again.
-- The db-ops image (backups, off-site copy) builds rclone v1.76.0 from source on Go 1.27.4 instead of installing
-  rclone's 1.75.2 release, whose Go runtime and `golang.org/x/net` carried three fixable HIGH advisories and stopped
-  the release's vulnerability gate. Same rclone commands and remotes; the off-site copies are unchanged.
+- The db-ops image (backups, off-site copy) builds rclone v1.76.0 from source on Go 1.27.5 with `golang.org/x/net`
+  0.64.0, instead of installing rclone's 1.75.2 release: the Go runtime and `x/net` that rclone's releases carry have
+  fixable HIGH advisories, which stop the release's vulnerability gate. Same rclone commands and remotes; the off-site copies are unchanged.
 - The production dependency audit is clean again (`npm audit --omit=dev`: 0 advisories, it had 1 critical, 5 high
   and 11 moderate). Next.js 16.4.6 (three advisories in the image optimizer, `use cache` and Server Actions, which this
   app does not use), multer 2.5 and body-parser 2.4 (denial of service on uploads and compressed request bodies), zod
